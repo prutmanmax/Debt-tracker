@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debt Tracker Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-bg-primary: #0f172a;
+            --color-bg-secondary: #1e293b;
+            --color-text-primary: #f1f5f9;
+            --color-text-secondary: #cbd5e1;
+            --color-accent: #38bdf8;
+            --color-accent-hover: #0ea5e9;
+            --color-success: #22c55e;
+            --color-error: #ef4444;
+            --color-warning: #f97316;
+            --color-border: #334155;
+        }
+
+        body.light-mode {
+            --color-bg-primary: #f8f9fa;
+            --color-bg-secondary: #ffffff;
+            --color-text-primary: #1a1a1a;
+            --color-text-secondary: #666666;
+            --color-accent: #0284c7;
+            --color-accent-hover: #0369a1;
+            --color-border: #e0e0e0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            overflow-x: hidden;
+            transition: background-color 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--color-border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--color-accent), #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-toggle, .export-btn, .import-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--color-border);
+            background-color: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover, .export-btn:hover, .import-btn:hover {
+            border-color: var(--color-accent);
+            background-color: var(--color-accent);
+            color: white;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: 2px solid var(--color-border);
+            background-color: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--color-accent);
+        }
+
+        .tab-btn.active {
+            background-color: var(--color-accent);
+            color: white;
+            border-color: var(--color-accent);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .search-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-section input, .search-section select {
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            background-color: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            border-radius: 6px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .form-section {
+            background-color: var(--color-bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid var(--color-border);
+        }
+
+        .form-section h2 {
+            margin-bottom: 15px;
+            color: var(--color-accent);
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .form-group label {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .form-group label span {
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.1);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--color-accent);
+            color: white;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: var(--color-error);
+            color: white;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            background-color: #334155;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-primary);
+        }
+
+        .btn-small:hover {
+            background-color: var(--color-accent);
+            color: white;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--color-bg-secondary);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            text-align: center;
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--color-accent);
+        }
+
+        .stat-card.warning {
+            border-left: 4px solid var(--color-warning);
+        }
+
+        .stat-card.success {
+            border-left: 4px solid var(--color-success);
+        }
+
+        .debt-group {
+            background-color: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .debt-group-header {
+            padding: 15px 20px;
+            background-color: var(--color-border);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .debt-group-header:hover {
+            background-color: var(--color-accent);
+            color: white;
+        }
+
+        .debt-group-content {
+            display: none;
+            padding: 20px;
+        }
+
+        .debt-group-content.expanded {
+            display: block;
+        }
+
+        .debt-item {
+            background-color: var(--color-bg-primary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--color-accent);
+        }
+
+        .debt-item.paid {
+            opacity: 0.6;
+            border-left-color: var(--color-success);
+        }
+
+        .debt-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .debt-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-accent);
+        }
+
+        .debt-original {
+            font-size: 0.85rem;
+            color: var(--color-text-secondary);
+        }
+
+        .debt-interest {
+            font-size: 0.9rem;
+            color: var(--color-warning);
+            font-weight: 600;
+        }
+
+        .debt-details {
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            margin-bottom: 10px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .debt-notes {
+            background-color: var(--color-bg-secondary);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .payment-history {
+            background-color: var(--color-bg-secondary);
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .payment-item {
+            padding: 5px 0;
+            color: var(--color-text-secondary);
+        }
+
+        .debt-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background-color: rgba(56, 189, 248, 0.2);
+            color: var(--color-accent);
+        }
+
+        .status-badge.paid {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: var(--color-success);
+        }
+
+        .status-badge.high-interest {
+            background-color: rgba(249, 115, 34, 0.2);
+            color: var(--color-warning);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--color-bg-secondary);
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid var(--color-border);
+            min-width: 300px;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: var(--color-accent);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-confirm {
+            background-color: var(--color-success);
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background-color: #16a34a;
+        }
+
+        .btn-cancel {
+            background-color: var(--color-border);
+            color: var(--color-text-primary);
+        }
+
+        .btn-cancel:hover {
+            background-color: #475569;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .tabs {
+                gap: 5px;
+            }
+
+            .tab-btn {
+                min-width: 100px;
+                padding: 10px 15px;
+                font-size: 0.85rem;
+            }
+
+            .debt-item-header {
+                flex-direction: column;
+            }
+
+            .form-group {
+                flex-direction: column;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Debt Tracker Pro</h1>
+            <div class="header-controls">
+                <button class="theme-toggle" id="themeToggle">🌙 Dark</button>
+                <button class="export-btn" id="exportBtn">📥 Export</button>
+                <button class="import-btn" id="importBtn">📤 Import</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+            <button class="tab-btn" data-tab="friends-debt">Friends Owe Me</button>
+            <button class="tab-btn" data-tab="my-debt">I Owe Friends</button>
+            <button class="tab-btn" data-tab="paid">Paid Debts</button>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard">
+                <div class="stat-card">
+                    <div class="stat-label">Total Owed to Me</div>
+                    <div class="stat-value" id="totalOwedToMe">0 DKK</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total I Owe</div>
+                    <div class="stat-value" id="totalIOwe">0 DKK</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">Interest Earned</div>
+                    <div class="stat-value" id="totalInterestEarned">0 DKK</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">Interest Owed</div>
+                    <div class="stat-value" id="totalInterestOwed">0 DKK</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Active Debts</div>
+                    <div class="stat-value" id="activeDebtsCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Most Interacted</div>
+                    <div class="stat-value" id="mostInteracted">-</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: var(--color-accent);">⚠️ Attention Needed</h3>
+            <div id="alertsList"></div>
+        </div>
+
+        <!-- FRIENDS OWE ME TAB -->
+        <div id="friends-debt" class="tab-content">
+            <div class="search-section">
+                <input type="text" id="searchFriends" placeholder="Search by name...">
+                <select id="filterFriendsInterest">
+                    <option value="">All Debts</option>
+                    <option value="with-interest">With Interest</option>
+                    <option value="no-interest">No Interest</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <h2>Add New Debt</h2>
+                <div class="form-group">
+                    <label>
+                        <span>Friend's Name</span>
+                        <input type="text" id="friendName" placeholder="e.g., John" autocomplete="off">
+                    </label>
+                    <label>
+                        <span>Amount (DKK)</span>
+                        <input type="number" id="friendAmount" placeholder="e.g., 200" min="0" step="0.01">
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span>Interest Type</span>
+                        <select id="friendInterestType">
+                            <option value="none">None</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Interest % (optional)</span>
+                        <input type="number" id="friendInterestRate" placeholder="e.g., 5" min="0" step="0.1">
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label style="flex: 1; min-width: 100%;">
+                        <span>Notes (optional)</span>
+                        <textarea id="friendNotes" placeholder="e.g., Loan for concert tickets"></textarea>
+                    </label>
+                </div>
+                <button class="btn btn-primary" id="addFriendDebtBtn">Add Debt</button>
+            </div>
+
+            <div id="friendsDebtList"></div>
+        </div>
+
+        <!-- I OWE FRIENDS TAB -->
+        <div id="my-debt" class="tab-content">
+            <div class="search-section">
+                <input type="text" id="searchMyDebts" placeholder="Search by name...">
+                <select id="filterMyDebtsInterest">
+                    <option value="">All Debts</option>
+                    <option value="with-interest">With Interest</option>
+                    <option value="no-interest">No Interest</option>
+                </select>
+            </div>
+
+            <div class="form-section">
+                <h2>Add New Debt</h2>
+                <div class="form-group">
+                    <label>
+                        <span>Friend's Name</span>
+                        <input type="text" id="myDebtName" placeholder="e.g., Sarah" autocomplete="off">
+                    </label>
+                    <label>
+                        <span>Amount (DKK)</span>
+                        <input type="number" id="myDebtAmount" placeholder="e.g., 200" min="0" step="0.01">
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <span>Interest Type</span>
+                        <select id="myDebtInterestType">
+                            <option value="none">None</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Interest % (optional)</span>
+                        <input type="number" id="myDebtInterestRate" placeholder="e.g., 5" min="0" step="0.1">
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label style="flex: 1; min-width: 100%;">
+                        <span>Notes (optional)</span>
+                        <textarea id="myDebtNotes" placeholder="e.g., Loan for concert tickets"></textarea>
+                    </label>
+                </div>
+                <button class="btn btn-primary" id="addMyDebtBtn">Add Debt</button>
+            </div>
+
+            <div id="myDebtList"></div>
+        </div>
+
+        <!-- PAID DEBTS TAB -->
+        <div id="paid" class="tab-content">
+            <div id="paidDebtsList"></div>
+        </div>
+    </div>
+
+    <!-- PAYMENT MODAL -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <h3>Add Payment</h3>
+            <div class="form-group">
+                <label>
+                    <span>Payment Amount (DKK)</span>
+                    <input type="number" id="paymentAmount" placeholder="0" step="0.01" min="0">
+                </label>
+            </div>
+            <p style="color: var(--color-text-secondary); font-size: 0.9rem; margin-bottom: 15px;">
+                Current total: <span id="currentDebtAmount">0</span> DKK
+            </p>
+            <div class="modal-buttons">
+                <button class="btn-confirm" id="confirmPayment">Confirm Payment</button>
+                <button class="btn-cancel" id="cancelPayment">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- IMPORT MODAL -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <h3>Import Debts</h3>
+            <div class="form-group">
+                <label>
+                    <span>Paste JSON here:</span>
+                    <textarea id="importData" style="min-height: 200px;"></textarea>
+                </label>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-confirm" id="confirmImport">Import</button>
+                <button class="btn-cancel" id="cancelImport">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            friendsDebts: [],
+            myDebts: [],
+            paidDebts: []
+        };
+
+        let currentEditingId = null;
+        let currentEditingType = null;
+
+        // Load from localStorage
+        function loadFromStorage() {
+            const saved = localStorage.getItem('debtTrackerData');
+            if (saved) {
+                try {
+                    Object.assign(state, JSON.parse(saved));
+                } catch (e) {
+                    console.error('Error loading data:', e);
+                }
+            }
+        }
+
+        // Save to localStorage
+        function saveToStorage() {
+            localStorage.setItem('debtTrackerData', JSON.stringify(state));
+        }
+
+        // Format DKK with Danish locale
+        function formatDKK(amount) {
+            return new Intl.NumberFormat('da-DK', { 
+                style: 'currency', 
+                currency: 'DKK',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Calculate days since debt was created
+        function daysSinceCreation(dateStr) {
+            const created = new Date(dateStr);
+            const today = new Date();
+            return Math.floor((today - created) / (1000 * 60 * 60 * 24));
+        }
+
+        // Calculate accrued interest
+        function calculateAccruedInterest(debt) {
+            if (debt.interestType === 'none' || debt.interestRate === 0) return 0;
+            
+            const days = daysSinceCreation(debt.date);
+            let periods = 0;
+
+            if (debt.interestType === 'daily') periods = days;
+            else if (debt.interestType === 'weekly') periods = Math.floor(days / 7);
+            else if (debt.interestType === 'monthly') periods = Math.floor(days / 30);
+
+            let amount = debt.amount;
+            for (let i = 0; i < periods; i++) {
+                amount += amount * (debt.interestRate / 100);
+            }
+
+            return amount - debt.amount;
+        }
+
+        // Get current amount with interest
+        function getCurrentAmount(debt) {
+            return debt.amount + calculateAccruedInterest(debt);
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                if (btn.dataset.tab === 'dashboard') updateDashboard();
+            });
+        });
+
+        // Theme toggle
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('light-mode');
+            const isDark = !document.body.classList.contains('light-mode');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('themeToggle').textContent = isDark ? '🌙 Dark' : '☀️ Light';
+        });
+
+        // Load theme preference
+        if (localStorage.getItem('darkMode') === 'false') {
+            document.body.classList.add('light-mode');
+            document.getElementById('themeToggle').textContent = '☀️ Light';
+        }
+
+        // Add friend debt
+        document.getElementById('addFriendDebtBtn').addEventListener('click', () => {
+            const name = document.getElementById('friendName').value.trim();
+            const amount = parseFloat(document.getElementById('friendAmount').value);
+            const interestType = document.getElementById('friendInterestType').value;
+            const interestRate = parseFloat(document.getElementById('friendInterestRate').value) || 0;
+            const notes = document.getElementById('friendNotes').value.trim();
+
+            if (!name || !amount || amount <= 0) {
+                alert('Please enter valid name and amount');
+                return;
+            }
+
+            const debt = {
+                id: Date.now(),
+                name,
+                amount,
+                interestType,
+                interestRate,
+                notes,
+                date: new Date().toISOString().split('T')[0],
+                payments: [],
+                paid: false
+            };
+
+            state.friendsDebts.push(debt);
+            document.getElementById('friendName').value = '';
+            document.getElementById('friendAmount').value = '';
+            document.getElementById('friendInterestType').value = 'none';
+            document.getElementById('friendInterestRate').value = '';
+            document.getElementById('friendNotes').value = '';
+            saveToStorage();
+            renderFriendDebts();
+        });
+
+        // Add my debt
+        document.getElementById('addMyDebtBtn').addEventListener('click', () => {
+            const name = document.getElementById('myDebtName').value.trim();
+            const amount = parseFloat(document.getElementById('myDebtAmount').value);
+            const interestType = document.getElementById('myDebtInterestType').value;
+            const interestRate = parseFloat(document.getElementById('myDebtInterestRate').value) || 0;
+            const notes = document.getElementById('myDebtNotes').value.trim();
+
+            if (!name || !amount || amount <= 0) {
+                alert('Please enter valid name and amount');
+                return;
+            }
+
+            const debt = {
+                id: Date.now(),
+                name,
+                amount,
+                interestType,
+                interestRate,
+                notes,
+                date: new Date().toISOString().split('T')[0],
+                payments: [],
+                paid: false
+            };
+
+            state.myDebts.push(debt);
+            document.getElementById('myDebtName').value = '';
+            document.getElementById('myDebtAmount').value = '';
+            document.getElementById('myDebtInterestType').value = 'none';
+            document.getElementById('myDebtInterestRate').value = '';
+            document.getElementById('myDebtNotes').value = '';
+            saveToStorage();
+            renderMyDebts();
+        });
+
+        // Group debts by name
+        function groupDebtsByName(debts) {
+            const groups = {};
+            debts.filter(d => !d.paid).forEach(debt => {
+                if (!groups[debt.name]) groups[debt.name] = [];
+                groups[debt.name].push(debt);
+            });
+            return groups;
+        }
+
+        // Render friend debts
+        function renderFriendDebts() {
+            const search = document.getElementById('searchFriends').value.toLowerCase();
+            const filter = document.getElementById('filterFriendsInterest').value;
+            
+            let filtered = state.friendsDebts.filter(d => !d.paid);
+            if (search) filtered = filtered.filter(d => d.name.toLowerCase().includes(search));
+            if (filter === 'with-interest') filtered = filtered.filter(d => d.interestType !== 'none');
+            if (filter === 'no-interest') filtered = filtered.filter(d => d.interestType === 'none');
+
+            const groups = groupDebtsByName(filtered);
+            const container = document.getElementById('friendsDebtList');
+
+            if (Object.keys(groups).length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><p>No debts. Add one to get started!</p></div>';
+                return;
+            }
+
+            container.innerHTML = Object.entries(groups).map(([name, debts]) => `
+                <div class="debt-group">
+                    <div class="debt-group-header" onclick="toggleGroup(this)">
+                        <span>${name} (${debts.length})</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="debt-group-content">
+                        ${debts.map(debt => {
+                            const current = getCurrentAmount(debt);
+                            const accrued = calculateAccruedInterest(debt);
+                            const isHighInterest = accrued > debt.amount * 0.1;
+                            return `
+                                <div class="debt-item ${isHighInterest ? 'high-interest' : ''}">
+                                    <div class="debt-item-header">
+                                        <div>
+                                            <div class="debt-amount">${formatDKK(current)}</div>
+                                            ${debt.amount !== current ? `<div class="debt-original">Originally: ${formatDKK(debt.amount)}</div>` : ''}
+                                            ${accrued > 0 ? `<div class="debt-interest">+${formatDKK(accrued)} interest</div>` : ''}
+                                        </div>
+                                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                            ${isHighInterest ? `<span class="status-badge high-interest">⚠️ High Interest</span>` : ''}
+                                            ${debt.interestType !== 'none' ? `<span class="status-badge active">${debt.interestRate}%/${debt.interestType}</span>` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="debt-details">
+                                        <span>Added: ${debt.date}</span>
+                                        <span>Days: ${daysSinceCreation(debt.date)}</span>
+                                    </div>
+                                    ${debt.notes ? `<div class="debt-notes">📌 ${debt.notes}</div>` : ''}
+                                    ${debt.payments.length > 0 ? `
+                                        <div class="payment-history">
+                                            <strong>Payments:</strong>
+                                            ${debt.payments.map(p => `<div class="payment-item">- ${formatDKK(p.amount)} on ${p.date}</div>`).join('')}
+                                        </div>
+                                    ` : ''}
+                                    <div class="debt-actions">
+                                        <button class="btn-small" onclick="openPaymentModal(${debt.id}, 'friends')">💳 Payment</button>
+                                        <button class="btn-small" onclick="markAsPaid(${debt.id}, 'friends')">✓ Mark Paid</button>
+                                        <button class="btn-danger" onclick="deleteDebt(${debt.id}, 'friends')">Delete</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Render my debts
+        function renderMyDebts() {
+            const search = document.getElementById('searchMyDebts').value.toLowerCase();
+            const filter = document.getElementById('filterMyDebtsInterest').value;
+            
+            let filtered = state.myDebts.filter(d => !d.paid);
+            if (search) filtered = filtered.filter(d => d.name.toLowerCase().includes(search));
+            if (filter === 'with-interest') filtered = filtered.filter(d => d.interestType !== 'none');
+            if (filter === 'no-interest') filtered = filtered.filter(d => d.interestType === 'none');
+
+            const groups = groupDebtsByName(filtered);
+            const container = document.getElementById('myDebtList');
+
+            if (Object.keys(groups).length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><p>No debts. Add one to get started!</p></div>';
+                return;
+            }
+
+            container.innerHTML = Object.entries(groups).map(([name, debts]) => `
+                <div class="debt-group">
+                    <div class="debt-group-header" onclick="toggleGroup(this)">
+                        <span>${name} (${debts.length})</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="debt-group-content">
+                        ${debts.map(debt => {
+                            const current = getCurrentAmount(debt);
+                            const accrued = calculateAccruedInterest(debt);
+                            const isHighInterest = accrued > debt.amount * 0.1;
+                            return `
+                                <div class="debt-item ${isHighInterest ? 'high-interest' : ''}">
+                                    <div class="debt-item-header">
+                                        <div>
+                                            <div class="debt-amount">${formatDKK(current)}</div>
+                                            ${debt.amount !== current ? `<div class="debt-original">Originally: ${formatDKK(debt.amount)}</div>` : ''}
+                                            ${accrued > 0 ? `<div class="debt-interest">+${formatDKK(accrued)} interest</div>` : ''}
+                                        </div>
+                                        <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                            ${isHighInterest ? `<span class="status-badge high-interest">⚠️ High Interest</span>` : ''}
+                                            ${debt.interestType !== 'none' ? `<span class="status-badge active">${debt.interestRate}%/${debt.interestType}</span>` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="debt-details">
+                                        <span>Added: ${debt.date}</span>
+                                        <span>Days: ${daysSinceCreation(debt.date)}</span>
+                                    </div>
+                                    ${debt.notes ? `<div class="debt-notes">📌 ${debt.notes}</div>` : ''}
+                                    ${debt.payments.length > 0 ? `
+                                        <div class="payment-history">
+                                            <strong>Payments:</strong>
+                                            ${debt.payments.map(p => `<div class="payment-item">- ${formatDKK(p.amount)} on ${p.date}</div>`).join('')}
+                                        </div>
+                                    ` : ''}
+                                    <div class="debt-actions">
+                                        <button class="btn-small" onclick="openPaymentModal(${debt.id}, 'my')">💳 Payment</button>
+                                        <button class="btn-small" onclick="markAsPaid(${debt.id}, 'my')">✓ Mark Paid</button>
+                                        <button class="btn-danger" onclick="deleteDebt(${debt.id}, 'my')">Delete</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Toggle group expansion
+        function toggleGroup(header) {
+            const content = header.nextElementSibling;
+            content.classList.toggle('expanded');
+            header.querySelector('span:last-child').style.transform = content.classList.contains('expanded') ? 'rotate(180deg)' : '';
+        }
+
+        // Open payment modal
+        function openPaymentModal(id, type) {
+            const debts = type === 'friends' ? state.friendsDebts : state.myDebts;
+            const debt = debts.find(d => d.id === id);
+            if (debt) {
+                currentEditingId = id;
+                currentEditingType = type;
+                const current = getCurrentAmount(debt);
+                document.getElementById('currentDebtAmount').textContent = formatDKK(current).replace('kr.', '').trim();
+                document.getElementById('paymentAmount').value = '';
+                document.getElementById('paymentModal').classList.add('active');
+                document.getElementById('paymentAmount').focus();
+            }
+        }
+
+        document.getElementById('confirmPayment').addEventListener('click', () => {
+            const amount = parseFloat(document.getElementById('paymentAmount').value);
+            if (amount <= 0) {
+                alert('Enter valid payment amount');
+                return;
+            }
+
+            const debts = currentEditingType === 'friends' ? state.friendsDebts : state.myDebts;
+            const debt = debts.find(d => d.id === currentEditingId);
+            if (debt) {
+                debt.payments.push({
+                    amount,
+                    date: new Date().toISOString().split('T')[0]
+                });
+                document.getElementById('paymentModal').classList.remove('active');
+                saveToStorage();
+                currentEditingType === 'friends' ? renderFriendDebts() : renderMyDebts();
+            }
+        });
+
+        document.getElementById('cancelPayment').addEventListener('click', () => {
+            document.getElementById('paymentModal').classList.remove('active');
+        });
+
+        // Mark as paid
+        function markAsPaid(id, type) {
+            if (confirm('Mark this debt as paid?')) {
+                const debts = type === 'friends' ? state.friendsDebts : state.myDebts;
+                const debt = debts.find(d => d.id === id);
+                if (debt) {
+                    debt.paid = true;
+                    state.paidDebts.push({ ...debt, completedDate: new Date().toISOString().split('T')[0] });
+                    saveToStorage();
+                    type === 'friends' ? renderFriendDebts() : renderMyDebts();
+                    updateDashboard();
+                }
+            }
+        }
+
+        // Delete debt
+        function deleteDebt(id, type) {
+            if (confirm('Delete this debt?')) {
+                if (type === 'friends') {
+                    state.friendsDebts = state.friendsDebts.filter(d => d.id !== id);
+                    renderFriendDebts();
+                } else {
+                    state.myDebts = state.myDebts.filter(d => d.id !== id);
+                    renderMyDebts();
+                }
+                saveToStorage();
+            }
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            const totalOwedToMe = state.friendsDebts.filter(d => !d.paid).reduce((sum, d) => sum + getCurrentAmount(d), 0);
+            const totalIOwe = state.myDebts.filter(d => !d.paid).reduce((sum, d) => sum + getCurrentAmount(d), 0);
+            const interestEarned = state.friendsDebts.filter(d => !d.paid).reduce((sum, d) => sum + calculateAccruedInterest(d), 0);
+            const interestOwed = state.myDebts.filter(d => !d.paid).reduce((sum, d) => sum + calculateAccruedInterest(d), 0);
+            const activeDebts = state.friendsDebts.filter(d => !d.paid).length + state.myDebts.filter(d => !d.paid).length;
+
+            document.getElementById('totalOwedToMe').textContent = formatDKK(totalOwedToMe);
+            document.getElementById('totalIOwe').textContent = formatDKK(totalIOwe);
+            document.getElementById('totalInterestEarned').textContent = formatDKK(interestEarned);
+            document.getElementById('totalInterestOwed').textContent = formatDKK(interestOwed);
+            document.getElementById('activeDebtsCount').textContent = activeDebts;
+
+            // Most interacted
+            const allNames = [...state.friendsDebts, ...state.myDebts].map(d => d.name);
+            const nameCounts = {};
+            allNames.forEach(name => nameCounts[name] = (nameCounts[name] || 0) + 1);
+            const mostInteracted = Object.entries(nameCounts).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('mostInteracted').textContent = mostInteracted ? mostInteracted[0] : '-';
+
+            // Alerts
+            const alerts = [];
+            const allDebts = [...state.friendsDebts, ...state.myDebts].filter(d => !d.paid);
+            
+            allDebts.forEach(debt => {
+                const accrued = calculateAccruedInterest(debt);
+                if (accrued > debt.amount * 0.1) {
+                    alerts.push(`<div style="background-color: var(--color-bg-secondary); padding: 10px; border-radius: 6px; margin-bottom: 10px; border-left: 3px solid var(--color-warning);">
+                        <strong>${debt.name}:</strong> High interest accumulated (${formatDKK(accrued)})
+                    </div>`);
+                }
+                if (daysSinceCreation(debt.date) > 30) {
+                    alerts.push(`<div style="background-color: var(--color-bg-secondary); padding: 10px; border-radius: 6px; margin-bottom: 10px; border-left: 3px solid var(--color-warning);">
+                        <strong>${debt.name}:</strong> Old debt (${daysSinceCreation(debt.date)} days)
+                    </div>`);
+                }
+            });
+
+            document.getElementById('alertsList').innerHTML = alerts.length > 0 ? alerts.join('') : '<p style="color: var(--color-text-secondary);">No alerts - all debts are under control! ✅</p>';
+        }
+
+        // Render paid debts
+        function renderPaidDebts() {
+            const container = document.getElementById('paidDebtsList');
+            if (state.paidDebts.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><p>No paid debts yet</p></div>';
+                return;
+            }
+
+            container.innerHTML = state.paidDebts.map(debt => `
+                <div class="debt-item paid">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 1.1rem;">${debt.name}</div>
+                            <div style="color: var(--color-text-secondary); font-size: 0.85rem;">Completed: ${debt.completedDate}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 1.3rem; color: var(--color-success); font-weight: 700;">${formatDKK(debt.amount)}</div>
+                            ${debt.payments.length > 0 ? `<div style="font-size: 0.85rem; color: var(--color-text-secondary);">${debt.payments.length} payment(s)</div>` : ''}
+                        </div>
+                    </div>
+                    <button class="btn-danger" onclick="deleteFromPaid(${debt.id})">Remove from History</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteFromPaid(id) {
+            state.paidDebts = state.paidDebts.filter(d => d.id !== id);
+            saveToStorage();
+            renderPaidDebts();
+        }
+
+        // Export
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const data = JSON.stringify(state, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `debt-tracker-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        });
+
+        // Import
+        document.getElementById('importBtn').addEventListener('click', () => {
+            document.getElementById('importModal').classList.add('active');
+        });
+
+        document.getElementById('confirmImport').addEventListener('click', () => {
+            const data = document.getElementById('importData').value;
+            try {
+                const imported = JSON.parse(data);
+                Object.assign(state, imported);
+                saveToStorage();
+                document.getElementById('importModal').classList.remove('active');
+                document.getElementById('importData').value = '';
+                renderFriendDebts();
+                renderMyDebts();
+                renderPaidDebts();
+                alert('Data imported successfully!');
+            } catch (e) {
+                alert('Invalid JSON format');
+            }
+        });
+
+        document.getElementById('cancelImport').addEventListener('click', () => {
+            document.getElementById('importModal').classList.remove('active');
+        });
+
+        // Search listeners
+        document.getElementById('searchFriends').addEventListener('input', renderFriendDebts);
+        document.getElementById('filterFriendsInterest').addEventListener('change', renderFriendDebts);
+        document.getElementById('searchMyDebts').addEventListener('input', renderMyDebts);
+        document.getElementById('filterMyDebtsInterest').addEventListener('change', renderMyDebts);
+
+        // Initialize
+        loadFromStorage();
+        renderFriendDebts();
+        renderMyDebts();
+        renderPaidDebts();
+        updateDashboard();
+    </script>
+</body>
+</html>
